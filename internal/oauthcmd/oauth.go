@@ -1,11 +1,13 @@
 package oauthcmd
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
 
 	"github.com/floatpane/matcha/cli"
+	"github.com/floatpane/matcha/config"
 	"github.com/floatpane/matcha/internal/loglevel"
 )
 
@@ -42,7 +44,11 @@ func Run(args []string) {
 	}
 
 	cmdArgs := append([]string{script}, args...)
-	cmd := exec.Command("python3", cmdArgs...) //nolint:noctx
+	cmd, err := config.OAuthCommand(context.Background(), cmdArgs...)
+	if err != nil {
+		loglevel.Infof("Error: %v", err)
+		os.Exit(1)
+	}
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
