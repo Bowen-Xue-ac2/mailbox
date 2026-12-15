@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-OAuth2 helper for Matcha email client.
+OAuth2 helper for X_mail email client.
 
 Handles the full OAuth2 flow for Gmail and Outlook:
   - Browser-based authorization
@@ -67,7 +67,7 @@ PROVIDERS = {
         "credentials_help": [
             "To set up Outlook OAuth2:",
             "  1. Go to https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
-            "  2. Register a new application (any name, e.g. 'Matcha')",
+            "  2. Register a new application (any name, e.g. 'X_mail')",
             "  3. Set a redirect URI: http://localhost:8189 (Web platform)",
             "  4. Under 'Certificates & secrets', create a new client secret",
             "  5. Under 'API permissions', add:",
@@ -238,7 +238,7 @@ class OAuthCallbackHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(b"""
             <html><body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
             <h2>Authorization successful!</h2>
-            <p>You can close this window and return to Matcha.</p>
+            <p>You can close this window and return to X_mail.</p>
             </body></html>
             """)
         elif "error" in params:
@@ -431,7 +431,7 @@ def do_revoke(email):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="OAuth2 helper for Matcha")
+    parser = argparse.ArgumentParser(description="OAuth2 helper for X_mail")
     subparsers = parser.add_subparsers(dest="command")
 
     # auth command

@@ -46,7 +46,7 @@ func TestBuildPaletteCommandsAlwaysHasNav(t *testing.T) {
 	want := map[string]bool{
 		"Compose new email": false,
 		"Settings":          false,
-		"Quit Matcha":       false,
+		"Quit X_mail":       false,
 	}
 	for _, c := range cmds {
 		if _, ok := want[c.Title]; ok {
@@ -72,7 +72,7 @@ func TestBuildPaletteCommandsAlwaysHasNav(t *testing.T) {
 // key.
 func TestQuitCommandReplaysCtrlC(t *testing.T) {
 	for _, c := range BuildCommands(nil, nil, nil) {
-		if c.Title != "Quit Matcha" {
+		if c.Title != "Quit X_mail" {
 			continue
 		}
 		msg := c.Action()

@@ -18,18 +18,18 @@ import (
 
 // ASCII logo for the start screen
 const choiceLogo = `
-███╗   ███╗ █████╗ ████████╗ ██████╗ ██╗  ██╗ █████╗
-████╗ ████║██╔══██╗╚══██╔══╝██╔════╝ ██║  ██║██╔══██╗
-██╔████╔██║███████║   ██║   ██║      ███████║███████║
-██║╚██╔╝██║██╔══██║   ██║   ██║      ██╔══██║██╔══██║
-██║ ╚═╝ ██║██║  ██║   ██║   ╚██████╗ ██║  ██║██║  ██║
-╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+##    ##                         ##   ##
+ ##  ##                               ##
+  ####          ### ##    ####   ##   ##
+  ####          ## # ##      ##  ##   ##
+ ##  ##         ##   ##  ##  ##  ##   ##
+##    ## ______ ##   ##   ### #  ##   ##
 `
 
 // The menu card's rows are as wide as the longest of them (or the title)
 // needs, within these bounds, and never wider than the screen.
 const (
-	homeCardMinWidth = 34
+	homeCardMinWidth = 36
 	homeCardMaxWidth = 48
 )
 
@@ -86,15 +86,15 @@ func (e homeEntry) label() string {
 // must not change.
 func homeEntries(drafts bool) []homeEntry {
 	entries := []homeEntry{
-		{icon: "", labelKey: "choice.inbox", open: func() tea.Msg { return GoToInboxMsg{} }},
-		{icon: "", labelKey: "choice.compose", open: func() tea.Msg { return GoToSendMsg{} }},
+		{icon: "[=]", labelKey: "choice.inbox", open: func() tea.Msg { return GoToInboxMsg{} }},
+		{icon: "[+]", labelKey: "choice.compose", open: func() tea.Msg { return GoToSendMsg{} }},
 	}
 	if drafts {
-		entries = append(entries, homeEntry{icon: "", labelKey: "choice.drafts", open: func() tea.Msg { return GoToDraftsMsg{} }})
+		entries = append(entries, homeEntry{icon: "[~]", labelKey: "choice.drafts", open: func() tea.Msg { return GoToDraftsMsg{} }})
 	}
 	return append(entries,
-		homeEntry{icon: "", labelKey: "choice.marketplace", open: func() tea.Msg { return GoToMarketplaceMsg{} }},
-		homeEntry{icon: "", labelKey: "choice.settings", open: func() tea.Msg { return GoToSettingsMsg{} }},
+		homeEntry{icon: "[#]", labelKey: "choice.marketplace", open: func() tea.Msg { return GoToMarketplaceMsg{} }},
+		homeEntry{icon: "[*]", labelKey: "choice.settings", open: func() tea.Msg { return GoToSettingsMsg{} }},
 	)
 }
 
@@ -108,6 +108,7 @@ type Choice struct {
 	cursor          int
 	entries         []homeEntry
 	subtitle        string
+	protocol        string
 	UpdateAvailable bool
 	LatestVersion   string
 	CurrentVersion  string
@@ -138,6 +139,15 @@ func NewChoice() Choice {
 // accounts when there are several, and nothing when there are none.
 func (m *Choice) SetAccounts(accounts []config.Account) {
 	m.subtitle = accountsSubtitle(accounts)
+	m.protocol = ""
+	if len(accounts) == 1 {
+		switch accounts[0].Protocol {
+		case "", "imap":
+			m.protocol = "IMAP"
+		case "pop3", "maildir", "jmap":
+			m.protocol = strings.ToUpper(accounts[0].Protocol)
+		}
+	}
 }
 
 // accountsSubtitle is the line SetAccounts shows for accounts.
@@ -222,6 +232,8 @@ func (m Choice) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.cursor = m.wrapCursor(m.cursor + 1)
 	case keyEnter:
 		return m.open(m.cursor)
+	case "f5", kbKey(kb.Inbox.Refresh, "r"):
+		return m.open(0)
 	default:
 		if i, ok := m.digitEntry(key); ok {
 			return m.open(i)
@@ -446,7 +458,7 @@ const unlimitedRows = math.MaxInt32
 func (m Choice) layout() homeLayout {
 	known := m.width > 0 && m.height > 0
 	n := len(m.entries)
-	l := homeLayout{width: m.width, height: m.height, title: t("choice.what_to_do"), footerY: -1}
+	l := homeLayout{width: m.width, height: m.height, title: "PS > x_mail", footerY: -1}
 	logo := logoFor(homeScreenLogo)
 	content := m.cardContentWidth(l.title)
 	if known {
@@ -715,7 +727,7 @@ func (m Choice) View() tea.View {
 	}
 	put(l.logoX, l.logoY, l.logo.render()...)
 	if l.subtitle != "" {
-		put(l.subtitleX, l.subtitleY, lipgloss.NewStyle().Foreground(ui.FgFaint).Render(l.subtitle))
+		put(l.subtitleX, l.subtitleY, lipgloss.NewStyle().Foreground(ui.Address).Render(l.subtitle))
 	}
 	put(l.noticeX, l.noticeY, l.renderNotices()...)
 	put(l.cardX, l.cardY, m.renderCard(l, hover)...)
@@ -753,7 +765,7 @@ func (m Choice) renderCard(l homeLayout, hover homeHover) []string {
 	if !l.bordered {
 		return rows
 	}
-	panel := Panel{Title: l.title, Width: l.cardW, Height: l.cardH, PadX: homeCardPadX, Lines: rows}
+	panel := Panel{Title: l.title, Info: m.protocol, Focused: true, Width: l.cardW, Height: l.cardH, PadX: homeCardPadX, Lines: rows}
 	return strings.Split(panel.Render(), "\n")
 }
 
@@ -771,12 +783,23 @@ func (m Choice) entryRow(i, width int, selected, hovered bool) string {
 		labelRoom -= homeDigitGap + len(digit)
 	}
 	label := fitLabel(e.label(), labelRoom)
-	row := selectionMarker(selected) + " " + e.icon + strings.Repeat(" ", homeIconGap) +
-		lipgloss.NewStyle().Bold(selected).Render(label)
+	ink := ui.AccentStrong
+	switch e.labelKey {
+	case "choice.inbox":
+		ink = ui.Address
+	case "choice.drafts":
+		ink = ui.Shortcut
+	case "choice.marketplace":
+		ink = ui.Metadata
+	case "choice.settings":
+		ink = ui.FgMuted
+	}
+	row := selectionMarker(selected) + " " + lipgloss.NewStyle().Foreground(ink).Render(e.icon) + strings.Repeat(" ", homeIconGap) +
+		lipgloss.NewStyle().Foreground(ink).Bold(selected).Render(label)
 	if withDigit {
-		digitStyle := lipgloss.NewStyle().Foreground(ui.FgFaint)
+		digitStyle := lipgloss.NewStyle().Foreground(ui.Shortcut)
 		if selected {
-			digitStyle = digitStyle.Foreground(ui.FgMuted)
+			digitStyle = digitStyle.Bold(true)
 		}
 		row += strings.Repeat(" ", room-ansi.StringWidth(label)-len(digit)) + digitStyle.Render(digit)
 	}
@@ -891,6 +914,9 @@ func logoGradient(width int) []color.Color {
 		from = to
 	case isNoColor(to):
 		to = from
+	}
+	if theme.ActiveTheme.Name == theme.Matcha.Name {
+		return lipgloss.Blend1D(width, from, theme.ActiveTheme.Directory, theme.ActiveTheme.Link, to)
 	}
 	return lipgloss.Blend1D(width, from, to)
 }

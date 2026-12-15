@@ -10,22 +10,25 @@ import (
 	"github.com/floatpane/matcha/backend"
 	"github.com/floatpane/matcha/config"
 	"github.com/floatpane/matcha/daemonclient"
+	"github.com/floatpane/matcha/fetcher"
 )
 
 // mockListService is a mock implementation of the daemonclient.Service for testing.
 type mockListService struct {
-	daemonclient.Service // embed to satisfy interface
-	FetchEmailsCalled    bool
-	LastAccountID        string
-	LastFolder           string
-	EmailsToReturn       []backend.Email
-	ErrorToReturn        error
+	daemonclient.Service  // embed to satisfy interface
+	FetchEmailsCalled     bool
+	LastAccountID         string
+	LastFolder            string
+	LastLimit, LastOffset uint32
+	EmailsToReturn        []backend.Email
+	ErrorToReturn         error
 }
 
 func (m *mockListService) FetchEmails(accountID, folderName string, limit, offset uint32) ([]backend.Email, error) {
 	m.FetchEmailsCalled = true
 	m.LastAccountID = accountID
 	m.LastFolder = folderName
+	m.LastLimit, m.LastOffset = limit, offset
 	return m.EmailsToReturn, m.ErrorToReturn
 }
 
@@ -72,6 +75,25 @@ func TestRunList(t *testing.T) {
 		return mockSvc
 	}
 
+	t.Run("sync summary and fetch alias", func(t *testing.T) {
+		var buf bytes.Buffer
+		Out = &buf
+		err := runMailbox("refresh", []string{"inbox", "--json", "--from", "another@example.com"}, func(a *config.Account, folder string) ([]fetcher.Email, error) {
+			if a.ID != "acc2" || folder != "INBOX" {
+				t.Fatal("wrong account or folder")
+			}
+			return []fetcher.Email{{Subject: "private"}, {IsRead: true}}, nil
+		})
+		if err != nil || strings.TrimSpace(buf.String()) != `{"folder":"INBOX","total":2,"unread":1}` {
+			t.Fatalf("refresh: %v, %q", err, buf.String())
+		}
+		buf.Reset()
+		mockSvc.Reset()
+		if err := RunFetch([]string{"Archive", "--json"}); err != nil || mockSvc.LastFolder != "Archive" || !json.Valid(buf.Bytes()) {
+			t.Fatalf("fetch: %v, %q", err, buf.String())
+		}
+	})
+
 	t.Run("list inbox default", func(t *testing.T) {
 		mockSvc.Reset()
 		var buf bytes.Buffer
@@ -83,6 +105,9 @@ func TestRunList(t *testing.T) {
 
 		if !mockSvc.FetchEmailsCalled {
 			t.Error("FetchEmails should have been called")
+		}
+		if mockSvc.LastLimit != 50 || mockSvc.LastOffset != 0 {
+			t.Fatal("wrong default page")
 		}
 		if mockSvc.LastAccountID != "acc1" {
 			t.Errorf("account = %q, want acc1 (first account by default)", mockSvc.LastAccountID)
@@ -149,6 +174,13 @@ func TestRunList(t *testing.T) {
 		}
 		if emails[0]["is_read"] != false {
 			t.Errorf("is_read = %v, want false", emails[0]["is_read"])
+		}
+	})
+
+	t.Run("bounded live fetch", func(t *testing.T) {
+		Out = &bytes.Buffer{}
+		if err := RunFetch([]string{"--limit", "4", "inbox", "--offset", "2"}); err != nil || mockSvc.LastLimit != 4 || mockSvc.LastOffset != 2 {
+			t.Fatalf("fetch page: %v", err)
 		}
 	})
 

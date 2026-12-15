@@ -302,26 +302,26 @@ func (m *FolderInbox) renderFolderRow(folder string, width int, active, hovered 
 	return paintRow(b.String(), width, active, hovered)
 }
 
-// folderIcon picks a Nerd Font glyph for well-known folder names.
+// folderIcon uses single-cell ASCII marks so the sidebar works without a patched font.
 func folderIcon(folder string) string {
 	name := strings.ToLower(folder)
 	switch {
 	case strings.Contains(name, "inbox"):
-		return ""
+		return "="
 	case strings.Contains(name, "sent"):
-		return ""
+		return "^"
 	case strings.Contains(name, "draft"):
-		return ""
+		return "~"
 	case strings.Contains(name, "trash"), strings.Contains(name, "deleted"):
-		return ""
+		return "x"
 	case strings.Contains(name, "archive"), strings.Contains(name, "all mail"):
-		return ""
+		return "#"
 	case strings.Contains(name, "spam"), strings.Contains(name, "junk"):
-		return ""
+		return "!"
 	case strings.Contains(name, "star"), strings.Contains(name, "flag"):
-		return ""
+		return "*"
 	}
-	return ""
+	return "/"
 }
 
 // formatFolderName names a folder for the overlays, the way the sidebar

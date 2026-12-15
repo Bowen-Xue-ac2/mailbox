@@ -288,7 +288,7 @@ func RunSendCLI(args []string, exitFn func(int)) {
 	fs.Var(&attachments, "attach", "Attachment file path (can be repeated)")
 
 	fs.Usage = func() {
-		log.Println("Usage: matcha send [flags]")
+		log.Println("Usage: x_mail send [flags]")
 		log.Println()
 		log.Println("Send an email non-interactively using a configured account.")
 		log.Println()
@@ -296,9 +296,9 @@ func RunSendCLI(args []string, exitFn func(int)) {
 		fs.PrintDefaults()
 		log.Println()
 		log.Println("Examples:")
-		log.Println(`  matcha send --to user@example.com --subject "Hello" --body "Hi there"`)
-		log.Println(`  echo "Body text" | matcha send --to user@example.com --subject "Hello" --body -`)
-		log.Println(`  matcha send --to user@example.com --subject "Report" --body "See attached" --attach report.pdf`)
+		log.Println(`  x_mail send --to user@example.com --subject "Hello" --body "Hi there"`)
+		log.Println(`  echo "Body text" | x_mail send --to user@example.com --subject "Hello" --body -`)
+		log.Println(`  x_mail send --to user@example.com --subject "Report" --body "See attached" --attach report.pdf`)
 	}
 
 	if err := fs.Parse(args); err != nil {
@@ -331,7 +331,7 @@ func RunSendCLI(args []string, exitFn func(int)) {
 		return
 	}
 	if !cfg.HasAccounts() {
-		log.Println("Error: no accounts configured. Run matcha to set up an account first.")
+		log.Println("Error: no accounts configured. Run x_mail to set up an account first.")
 		exitFn(1)
 		return
 	}

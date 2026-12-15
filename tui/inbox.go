@@ -189,6 +189,8 @@ type Inbox struct {
 	list               list.Model
 	isFetching         bool
 	isRefreshing       bool
+	lastSync           time.Time
+	syncFailed         bool
 	emailsCount        int
 	totalEmailCount    int // actual number of emails (not threads) for status bar
 	accounts           []config.Account
@@ -922,7 +924,7 @@ func (m *Inbox) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// merged by the main model (preserving paginated emails) and
 		// pushed to us via SetEmails, so we must not overwrite it here.
 		if msg.Mailbox == m.mailbox {
-			m.isRefreshing = false
+			m.FinishRefresh(len(msg.Errors) > 0)
 		}
 		return m, nil
 	}
@@ -1022,7 +1024,7 @@ func (m *Inbox) handleKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 		return m.removeSelected(false)
 	case kb.Inbox.Archive:
 		return m.removeSelected(true)
-	case kb.Inbox.Refresh:
+	case kbKey(kb.Inbox.Refresh, "r"), "f5":
 		return m.refresh(), true
 	case kb.Inbox.Open:
 		if cmd := m.openSelected(); cmd != nil {
@@ -1109,6 +1111,9 @@ func (m *Inbox) removeSelected(archive bool) (tea.Cmd, bool) {
 
 // refresh asks the app to fetch the mailbox's newest emails.
 func (m *Inbox) refresh() tea.Cmd {
+	if m.isRefreshing || m.loading {
+		return nil
+	}
 	m.isRefreshing = true
 	// Copy counts to avoid race conditions if used elsewhere (though here it's just passing data)
 	counts := make(map[string]int)
@@ -1479,8 +1484,21 @@ func (m *Inbox) SetSize(width, height int) {
 	}
 }
 
+// FinishRefresh records the outcome for the current folder only.
+func (m *Inbox) FinishRefresh(failed bool) {
+	m.isRefreshing = false
+	m.syncFailed = failed
+	if !failed {
+		m.lastSync = time.Now()
+	}
+}
+
 // SetFolderName sets a custom folder name for the inbox title.
 func (m *Inbox) SetFolderName(name string) {
+	if name != m.folderName {
+		m.isRefreshing, m.syncFailed = false, false
+		m.lastSync = time.Time{}
+	}
 	m.folderName = name
 	m.updateList()
 }

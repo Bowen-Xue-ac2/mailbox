@@ -11,13 +11,7 @@ import (
 )
 
 // ASCII logo for Matcha displayed during loading screens
-const asciiLogo = `
-                	__       __
-   ____ ___  ____ _/ /______/ /_  ____ _
-  / __ '__ \/ __ '/ __/ ___/ __ \/ __ '/
- / / / / / / /_/ / /_/ /__/ / / / /_/ /
-/_/ /_/ /_/\__,_/\__/\___/_/ /_/\__,_/
-`
+const asciiLogo = choiceLogo
 
 var (
 	DialogBoxStyle = lipgloss.NewStyle().

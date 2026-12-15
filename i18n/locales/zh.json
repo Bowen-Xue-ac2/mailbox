@@ -76,6 +76,10 @@
       "empty": "没有邮件",
       "loading": "正在加载邮件...",
       "refreshing": "正在刷新...",
+      "synced": "已同步",
+      "sync_failed": "同步失败",
+      "total_label": "总计",
+      "unread_label": "未读",
       "visual_mode": "视觉模式",
       "delete": "删除",
       "archive": "存档",
@@ -126,7 +130,7 @@
       "account_count": {
         "other": "{count} 个账户"
       },
-      "update_available": "可用更新: {latest} (已安装: {current}) — 运行 `matcha update` 进行升级"
+      "update_available": "可用更新: {latest} (已安装: {current}) — 运行 `x_mail update` 进行升级"
     },
     "folder_inbox": {
       "folders_title": "文件夹",
@@ -186,8 +190,8 @@
       "open": "打开",
       "skip": "跳过",
       "done": "完成",
-      "welcome_title": "欢迎使用 Matcha",
-      "features_title": "Matcha 能做什么",
+      "welcome_title": "欢迎使用 X_mail",
+      "features_title": "X_mail 能做什么",
       "helper_title": "菜单栏助手",
       "mailto_title": "mailto: 重定向",
       "mouse_title": "鼠标支持",
@@ -203,9 +207,9 @@
       "mailto_configured": "mailto 重定向已配置！",
       "install_failed": "安装失败：{error}",
       "setup_failed": "设置失败：{error}",
-      "helper_skipped": "已跳过。稍后可运行 'matcha helper install'。",
-      "mailto_skipped": "已跳过。稍后可运行 'matcha setup-mailto'。",
-      "tour_welcome_title": "欢迎使用 Matcha！",
+      "helper_skipped": "已跳过。稍后可运行 'x_mail helper install'。",
+      "mailto_skipped": "已跳过。稍后可运行 'x_mail setup-mailto'。",
+      "tour_welcome_title": "欢迎使用 X_mail！",
       "tour_navigate_title": "浏览收件箱",
       "tour_open_title": "打开邮件",
       "tour_read_title": "阅读与回复",
@@ -226,11 +230,11 @@
       "feature_search": "对所有邮件进行全文搜索",
       "feature_contacts": "从 macOS 通讯录同步联系人",
       "helper_text": "macOS 助手会在菜单栏添加一个 🍵 图标，显示未读邮件数并发送原生通知 — 无需打开终端。",
-      "mailto_text": "将 Matcha 注册为默认的 mailto: 处理程序，点击邮件链接时会自动在终端中打开撰写窗口。",
-      "mailto_mail_app": "打开 Mail.app → 设置 → 通用，将“默认电子邮件阅读器”设为 MatchaMail。",
+      "mailto_text": "将 X_mail 注册为默认的 mailto: 处理程序，点击邮件链接时会自动在终端中打开撰写窗口。",
+      "mailto_mail_app": "打开 Mail.app → 设置 → 通用，将“默认电子邮件阅读器”设为 X_mail。",
       "mouse_text": "要启用鼠标支持吗？单击选择，滚动浏览，双击打开邮件。",
       "mouse_later": "之后可在 {path} 中更改。",
-      "done_text": "Matcha 已准备就绪。收件箱正等着您 — 享受这份宁静吧。",
+      "done_text": "X_mail 已准备就绪。收件箱正等着您 — 享受这份宁静吧。",
       "tour_welcome_text": "这是您的收件箱 — 所有邮件都会按日期排序显示在这里。",
       "tour_unread_text": "未读邮件以粗体显示并带有圆点标记，已读邮件则显示为暗色。",
       "tour_navigate_text": "使用以下按键在邮件之间移动：",
@@ -333,7 +337,7 @@
       "help_enabled": "enter: 禁用"
     },
     "password_prompt": {
-      "title": "Matcha已锁定",
+      "title": "X_mail已锁定",
       "enter_password": "输入您的密码",
       "error_empty": "密码不能为空",
       "error_incorrect": "密码错误",

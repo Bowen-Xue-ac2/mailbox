@@ -40,7 +40,7 @@ const (
 // The fake account the tour's sidebar shows.
 const (
 	tourAccount = "Alex"
-	tourAddress = "alex@matcha.email"
+	tourAddress = "alex@example.com"
 )
 
 // tourFolders are the folders of the tour's sidebar, the inbox active,

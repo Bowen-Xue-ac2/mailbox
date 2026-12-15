@@ -74,6 +74,23 @@ func rgb(c color.Color) [3]uint32 {
 	return [3]uint32{r >> 8, g >> 8, b >> 8}
 }
 
+func TestMailTextPalette(t *testing.T) {
+	for _, bg := range testBackgrounds {
+		useTerminalBackground(t, bg.bg, bg.dark)
+		tok := buildTokens(theme.Matcha)
+		seen := make(map[[3]uint32]bool)
+		for _, ink := range []color.Color{tok.Address, tok.Metadata, tok.Shortcut, tok.AccentStrong} {
+			if contrast(ink, background()) < accentTextContrast {
+				t.Errorf("low contrast %v on %s", rgb(ink), bg.name)
+			}
+			seen[rgb(ink)] = true
+		}
+		if bg.name == "black" && len(seen) != 4 {
+			t.Fatal("mail text roles must be distinct on Dark+")
+		}
+	}
+}
+
 func TestTokensAreSetAtPackageInit(t *testing.T) {
 	if missing := nilTokens(ui); len(missing) > 0 {
 		t.Fatalf("tokens without RebuildStyles are nil: %v", missing)

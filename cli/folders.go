@@ -21,7 +21,7 @@ func RunFolders(args []string) error {
 	jsonOut := fs.Bool("json", false, "Output in JSON format")
 
 	fs.Usage = func() {
-		fprintln(ErrOut, "Usage: matcha folders [flags]")
+		fprintln(ErrOut, "Usage: x_mail folders [flags]")
 		fprintln(ErrOut, "")
 		fprintln(ErrOut, "List all folders for a configured email account.")
 		fprintln(ErrOut, "")

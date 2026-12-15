@@ -687,6 +687,12 @@ func (m *Login) View() tea.View {
 	card := l.card
 	card.Lines = rows
 	canvas := l.screen.draw(strings.Split(card.Render(), "\n"), hover.hint)
+	if !m.isEditMode {
+		logo := logoFor(homeScreenLogo).fit(l.screen.width)
+		if y := l.screen.cardY - len(logo.lines) - homeGap; y >= 0 && len(logo.lines) > 0 {
+			canvas.put((l.screen.width-logo.width)/2, y, logo.render()...)
+		}
+	}
 	return tea.NewView(canvas.render(l.screen.width))
 }
 

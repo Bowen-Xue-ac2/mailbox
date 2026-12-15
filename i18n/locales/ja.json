@@ -76,6 +76,10 @@
       "empty": "メールがありません",
       "loading": "メールを読み込み中...",
       "refreshing": "更新中...",
+      "synced": "同期済み",
+      "sync_failed": "同期失敗",
+      "total_label": "合計",
+      "unread_label": "未読",
       "visual_mode": "ビジュアルモード",
       "delete": "削除",
       "archive": "アーカイブ",
@@ -126,7 +130,7 @@
       "account_count": {
         "other": "{count}個のアカウント"
       },
-      "update_available": "アップデート利用可能: {latest} (インストール済み: {current}) — `matcha update`を実行してアップグレード"
+      "update_available": "アップデート利用可能: {latest} (インストール済み: {current}) — `x_mail update`を実行してアップグレード"
     },
     "folder_inbox": {
       "folders_title": "フォルダ",
@@ -186,8 +190,8 @@
       "open": "開く",
       "skip": "スキップ",
       "done": "完了",
-      "welcome_title": "Matcha へようこそ",
-      "features_title": "Matcha でできること",
+      "welcome_title": "X_mail へようこそ",
+      "features_title": "X_mail でできること",
       "helper_title": "メニューバーヘルパー",
       "mailto_title": "mailto: のリダイレクト",
       "mouse_title": "マウスサポート",
@@ -203,9 +207,9 @@
       "mailto_configured": "mailto のリダイレクトを設定しました！",
       "install_failed": "インストールに失敗しました: {error}",
       "setup_failed": "設定に失敗しました: {error}",
-      "helper_skipped": "スキップしました。後で 'matcha helper install' を実行できます。",
-      "mailto_skipped": "スキップしました。後で 'matcha setup-mailto' を実行できます。",
-      "tour_welcome_title": "Matcha へようこそ！",
+      "helper_skipped": "スキップしました。後で 'x_mail helper install' を実行できます。",
+      "mailto_skipped": "スキップしました。後で 'x_mail setup-mailto' を実行できます。",
+      "tour_welcome_title": "X_mail へようこそ！",
       "tour_navigate_title": "受信トレイを移動する",
       "tour_open_title": "メールを開く",
       "tour_read_title": "閲覧と返信",
@@ -226,11 +230,11 @@
       "feature_search": "すべてのメールを対象にした全文検索",
       "feature_contacts": "macOS の連絡先アプリからの連絡先同期",
       "helper_text": "macOS ヘルパーはメニューバーに 🍵 アイコンを追加し、未読数を表示してネイティブ通知を送ります — ターミナルを開く必要はありません。",
-      "mailto_text": "Matcha を既定の mailto: ハンドラとして登録すると、メールのリンクをクリックしたときにターミナルで作成画面が自動的に開きます。",
-      "mailto_mail_app": "Mail.app → 設定 → 一般 を開き、「デフォルトメールソフト」を MatchaMail に設定してください。",
+      "mailto_text": "X_mail を既定の mailto: ハンドラとして登録すると、メールのリンクをクリックしたときにターミナルで作成画面が自動的に開きます。",
+      "mailto_mail_app": "Mail.app → 設定 → 一般 を開き、「デフォルトメールソフト」を X_mail に設定してください。",
       "mouse_text": "マウスサポートを有効にしますか？ クリックで選択、スクロールで移動、ダブルクリックでメールを開きます。",
       "mouse_later": "あとで {path} から変更できます。",
-      "done_text": "Matcha の準備ができました。受信トレイが待っています — 静かなひとときをお楽しみください。",
+      "done_text": "X_mail の準備ができました。受信トレイが待っています — 静かなひとときをお楽しみください。",
       "tour_welcome_text": "これが受信トレイです — すべてのメールが日付順にここに表示されます。",
       "tour_unread_text": "未読メールは太字でドットが付きます。既読メールは薄く表示されます。",
       "tour_navigate_text": "次のキーでメール間を移動します：",
@@ -333,7 +337,7 @@
       "help_enabled": "enter: 無効にする"
     },
     "password_prompt": {
-      "title": "Matchaはロックされています",
+      "title": "X_mailはロックされています",
       "enter_password": "パスワードを入力してください",
       "error_empty": "パスワードを空にすることはできません",
       "error_incorrect": "パスワードが正しくありません",

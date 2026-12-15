@@ -24,7 +24,7 @@ func RunRead(args []string) error {
 	from := fs.String("from", "", "Email address of the account to use")
 	jsonOutput := fs.Bool("json", false, "Output in JSON format")
 	fs.Usage = func() {
-		fprintln(ErrOut, "Usage: matcha read [--from <email>] [--json] <folder> <uid>")
+		fprintln(ErrOut, "Usage: x_mail read [--from <email>] [--json] <folder> <uid>")
 		fs.PrintDefaults()
 	}
 	positionals, err := parseInterspersed(fs, args)

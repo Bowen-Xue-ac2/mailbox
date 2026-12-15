@@ -24,7 +24,7 @@ func RunApply(args []string) error {
 	}
 
 	if *help {
-		fmt.Println("Usage: matcha apply [flags] [patch-file]")
+		fmt.Println("Usage: x_mail apply [flags] [patch-file]")
 		fmt.Println("")
 		fmt.Println("Apply a patch received by email (git format-patch / send-email)")
 		fmt.Println("to a local working tree. Reads the patch from the given file, or")
@@ -34,10 +34,10 @@ func RunApply(args []string) error {
 		fs.PrintDefaults()
 		fmt.Println("")
 		fmt.Println("Examples:")
-		fmt.Println("  matcha apply fix.patch --repo ~/src/proj")
-		fmt.Println("  git format-patch -1 --stdout | matcha apply --repo .")
-		fmt.Println("  matcha apply --check series.mbox --series   # dry-run a series")
-		fmt.Println("  matcha apply --reverse fix.patch            # undo it")
+		fmt.Println("  x_mail apply fix.patch --repo ~/src/proj")
+		fmt.Println("  git format-patch -1 --stdout | x_mail apply --repo .")
+		fmt.Println("  x_mail apply --check series.mbox --series   # dry-run a series")
+		fmt.Println("  x_mail apply --reverse fix.patch            # undo it")
 		return nil
 	}
 

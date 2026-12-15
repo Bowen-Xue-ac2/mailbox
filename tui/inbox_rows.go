@@ -135,7 +135,13 @@ func renderEmailRow(it item, date string, cols inboxColumns, width int, state in
 	b.WriteString(selectionMarker(state.cursor))
 	b.WriteString(rowMark(it, state.visual))
 	b.WriteByte(' ')
-	b.WriteString(text.Render(inboxPad(sender, cols.sender)))
+	senderStyle := inboxStyles.sender
+	if state.cursor {
+		senderStyle = inboxStyles.activeTab
+	} else if !it.isRead {
+		senderStyle = inboxStyles.unreadSender
+	}
+	b.WriteString(senderStyle.Render(inboxPad(sender, cols.sender)))
 	if cols.account > 0 {
 		b.WriteString(inboxGap)
 		b.WriteString(inboxStyles.account.Render(inboxPad(it.accountLabel(), cols.account)))

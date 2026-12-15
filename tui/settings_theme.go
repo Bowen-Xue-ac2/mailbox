@@ -69,7 +69,7 @@ func (m *Settings) themePage(width int) settingsPage {
 		page.extra = "\n" + renderThemePreview(previewTheme, previewWidth)
 	}
 	if !m.cfg.HideTips {
-		page.note = lsStyles.tip.Render("Tip: Custom themes can be added as JSON files in ~/.config/matcha/themes/")
+		page.note = lsStyles.tip.Render("Tip: Add JSON themes to the themes folder in the configuration directory.")
 	}
 	return page
 }

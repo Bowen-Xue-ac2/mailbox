@@ -397,7 +397,7 @@ func fittingHints(texts []string, width int) int {
 // description.
 func styleHint(h keyHint, hovered bool) string {
 	iconStyle := lipgloss.NewStyle().Foreground(ui.FgMuted)
-	keyStyle := lipgloss.NewStyle().Foreground(ui.FgMuted).Bold(true)
+	keyStyle := lipgloss.NewStyle().Foreground(ui.Shortcut).Bold(true)
 	descStyle := lipgloss.NewStyle().Foreground(ui.FgFaint)
 	if hovered && h.Press != "" {
 		iconStyle = iconStyle.Foreground(ui.AccentStrong)
@@ -545,7 +545,7 @@ func themedHelpView(h help.Model, keys help.KeyMap) string {
 // separator text itself (help.Model.ShortSeparator) is left as it is. Build
 // them when rendering (see themedHelpView), never in a constructor.
 func themedHelpStyles() help.Styles {
-	keyStyle := lipgloss.NewStyle().Foreground(ui.FgMuted).Bold(true)
+	keyStyle := lipgloss.NewStyle().Foreground(ui.Shortcut).Bold(true)
 	descStyle := lipgloss.NewStyle().Foreground(ui.FgFaint)
 	separator := lipgloss.NewStyle().Foreground(ui.Border)
 	return help.Styles{

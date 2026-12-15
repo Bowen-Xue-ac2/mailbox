@@ -35,7 +35,7 @@ var (
 
 // ErrLocked is returned when a process that has not been unlocked with the
 // password (such as the daemon) reads or writes data while encryption is on.
-var ErrLocked = errors.New("matcha data is encrypted and locked")
+var ErrLocked = errors.New("X_mail data is encrypted and locked")
 
 // getVault returns the shared Vault instance, creating it on first call.
 func getVault() *secretbox.Vault {

@@ -108,7 +108,7 @@ func main() {
 			// Bubble Tea may still be printing the panic report from the
 			// goroutine that panicked; let it finish.
 			time.Sleep(200 * time.Millisecond)
-			fmt.Fprintf(os.Stderr, "\nmatcha crashed. The details are in %s; please include them in a bug report.\n", logFilePath())
+			fmt.Fprintf(os.Stderr, "\nX_mail crashed. The details are in %s; please include them in a bug report.\n", logFilePath())
 		} else {
 			fmt.Fprintf(os.Stderr, "Alas, there's been an error: %v\n", err)
 		}
@@ -227,6 +227,9 @@ func runMailSubcommand(args []string) {
 	handlers := map[string]func([]string) error{
 		"folders":     matchaCli.RunFolders,
 		"list":        matchaCli.RunList,
+		"fetch":       matchaCli.RunFetch,
+		"refresh":     matchaCli.RunRefresh,
+		"shell":       matchaCli.RunShell,
 		"read":        matchaCli.RunRead,
 		"search":      matchaCli.RunSearch,
 		"archive":     runManage,
@@ -297,7 +300,7 @@ func loadConfigAndSetup() *config.Config {
 
 	cfg, err := config.LoadConfig()
 	if err == nil {
-		loglevel.Verbosef("matcha: loaded config with %d account(s)", len(cfg.GetAccountIDs()))
+		loglevel.Verbosef("X_mail: loaded config with %d account(s)", len(cfg.GetAccountIDs()))
 		if migrateErr := config.MigrateContactsCacheUsage(cfg.GetAccountIDs()); migrateErr != nil {
 			log.Printf("warning: contacts migration failed: %v", migrateErr)
 		}
@@ -471,16 +474,18 @@ func ensureProtocolHandler() {
 }
 
 func printHelp() {
-	fmt.Print(`matcha - a terminal email client
+	fmt.Print(`X_mail - a terminal email client
 
 Usage:
-  matcha [flags]            Launch the TUI (default)
-  matcha <command> [args]
+  x_mail [flags]            Launch the TUI (default)
+  x_mail <command> [args]
 
 Commands:
   send             Send an email from the command line
   folders          List the folders of an account
-  list             List the messages in a folder
+  list, fetch      Show messages with --limit, --offset or --cached (default 50)
+  refresh          Sync a folder and report message and unread counts
+  shell            Quick read-only prompt for fetch, list and refresh
   read             Print one message
   search           Search a folder
   archive          Archive messages
@@ -497,9 +502,9 @@ Commands:
   marketplace      Browse the plugin marketplace
   daemon           Run the background sync daemon
   oauth, gmail     Manage OAuth / Gmail authentication
-  setup-mailto     Register matcha as the mailto: handler
-  setup-protocol   Register the matcha: URL scheme handler
-  update           Update matcha to the latest release
+  setup-mailto     Register X_mail as the mailto: handler
+  setup-protocol   Register the plugin URL scheme handler
+  update           Install the latest upstream release (replaces X_mail)
   version          Print version information
   help             Show this help
 
@@ -510,12 +515,12 @@ Flags:
   -h, --help       Show this help
   -v, --version    Print version information
 
-Run 'matcha <command> --help' for more information on a command.
+Run 'x_mail <command> --help' for more information on a command.
 `)
 }
 
 func printVersion() {
-	fmt.Printf("matcha version %s", version)
+	fmt.Printf("X_mail version %s", version)
 	if commit != "" {
 		fmt.Printf(" (%s)", commit)
 	}

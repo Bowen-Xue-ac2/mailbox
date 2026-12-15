@@ -75,7 +75,7 @@ var demoEmails = []demoEmail{
 		body:     "Hey,\n\nHere's a quick summary of where we landed on the Q4\nroadmap. A few items still need sign-off before end of week.\n\nCan we hop on a call Thursday afternoon?\n\n— Sarah",
 	},
 	{
-		from: "GitHub", subject: "[matcha] PR #1448 merged",
+		from: "GitHub", subject: "[X_mail] PR #1448 merged",
 		date: "9:15 AM", isRead: false,
 		bodyFrom: "GitHub <noreply@github.com>",
 		body:     "PR #1448 \"feat: startup guide\" was merged into master\nby @drew.\n\nView on GitHub →\ngithub.com/floatpane/matcha/pull/1448",

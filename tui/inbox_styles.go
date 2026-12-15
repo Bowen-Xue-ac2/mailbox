@@ -12,7 +12,8 @@ import (
 type inboxStyleSet struct {
 	// unread and read draw the sender and subject of a row, unreadDate
 	// and readDate its date.
-	unread, read, unreadDate, readDate lipgloss.Style
+	unread, read, unreadDate, readDate       lipgloss.Style
+	sender, unreadSender, highlight, failure lipgloss.Style
 	// account draws the account column of the ALL tab.
 	account lipgloss.Style
 	// muted draws secondary text: idle tabs, the empty and loading states,
@@ -36,18 +37,22 @@ var inboxStyles = buildInboxStyles()
 func buildInboxStyles() inboxStyleSet {
 	mark := lipgloss.NewStyle().Foreground(ui.Accent)
 	return inboxStyleSet{
+		sender:       lipgloss.NewStyle().Foreground(ui.Address),
+		unreadSender: lipgloss.NewStyle().Foreground(ui.Address).Bold(true),
+		highlight:    lipgloss.NewStyle().Foreground(ui.Shortcut).Bold(true),
+		failure:      lipgloss.NewStyle().Foreground(readableOn(ui.Danger, background(), pole(), accentTextContrast)).Bold(true),
 		unread:       lipgloss.NewStyle().Foreground(ui.Fg).Bold(true),
 		read:         lipgloss.NewStyle().Foreground(ui.FgMuted),
-		unreadDate:   lipgloss.NewStyle().Foreground(ui.FgMuted),
-		readDate:     lipgloss.NewStyle().Foreground(ui.FgFaint),
-		account:      lipgloss.NewStyle().Foreground(ui.FgFaint),
+		unreadDate:   lipgloss.NewStyle().Foreground(ui.Metadata).Bold(true),
+		readDate:     lipgloss.NewStyle().Foreground(ui.Metadata),
+		account:      lipgloss.NewStyle().Foreground(ui.Address),
 		muted:        lipgloss.NewStyle().Foreground(ui.FgMuted),
 		accent:       lipgloss.NewStyle().Foreground(ui.AccentStrong),
 		activeTab:    lipgloss.NewStyle().Foreground(ui.AccentStrong).Bold(true),
-		folderUnread: lipgloss.NewStyle().Foreground(ui.Fg).Bold(true),
+		folderUnread: lipgloss.NewStyle().Foreground(ui.Address).Bold(true),
 		folderRead:   lipgloss.NewStyle().Foreground(ui.FgMuted),
-		folderCount:  lipgloss.NewStyle().Foreground(ui.FgFaint),
-		unreadMark:   mark.Render(inboxUnreadGlyph),
+		folderCount:  lipgloss.NewStyle().Foreground(ui.Shortcut),
+		unreadMark:   mark.Foreground(ui.Shortcut).Render(inboxUnreadGlyph),
 		visualMark:   mark.Render(inboxVisualGlyph),
 	}
 }

@@ -2,6 +2,8 @@ package fetcher
 
 import (
 	"cmp"
+	"errors"
+	"io"
 	"log"
 	"slices"
 	"time"
@@ -54,7 +56,9 @@ func SyncFolderEmails(account *config.Account, folder string) ([]Email, error) {
 		}
 	}
 
-	emails, state, err := syncIMAPFolder(account, folder, known, prev, hasPrev)
+	emails, state, err := retrySyncOnEOF(func() ([]Email, config.FolderSyncState, error) {
+		return syncIMAPFolder(account, folder, known, prev, hasPrev)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -69,6 +73,16 @@ func SyncFolderEmails(account *config.Account, folder string) ([]Email, error) {
 		log.Printf("sync: could not save sync state of %s: %v", folder, err)
 	}
 	return emails, nil
+}
+
+// A dropped IMAP connection can leave the folder half-read. Reconnect once
+// before writing either cache, using the same last successful snapshot.
+func retrySyncOnEOF(sync func() ([]Email, config.FolderSyncState, error)) ([]Email, config.FolderSyncState, error) {
+	emails, state, err := sync()
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return sync()
+	}
+	return emails, state, err
 }
 
 func syncIMAPFolder(account *config.Account, mailbox string, known []Email, prev config.FolderSyncState, hasPrev bool) ([]Email, config.FolderSyncState, error) {

@@ -22,6 +22,9 @@ type uiTokens struct {
 	// on the terminal background, else moved towards black (light
 	// terminals) or white (dark ones) until it does.
 	AccentStrong color.Color
+	// Address, Metadata and Shortcut distinguish identities, timestamps
+	// and actionable keys without requiring a particular terminal palette.
+	Address, Metadata, Shortcut color.Color
 	// Fg is primary text: the terminal's default foreground.
 	Fg color.Color
 	// FgMuted is secondary text, such as read mail and labels. It always
@@ -149,6 +152,9 @@ func buildTokens(t theme.Theme) uiTokens {
 	return uiTokens{
 		Accent:       t.Accent,
 		AccentStrong: readableOn(t.Accent, bg, toward, accentTextContrast),
+		Address:      readableOn(t.Link, bg, toward, accentTextContrast),
+		Metadata:     readableOn(t.Directory, bg, toward, accentTextContrast),
+		Shortcut:     readableOn(t.Tip, bg, toward, accentTextContrast),
 		Fg:           lipgloss.NoColor{},
 		FgMuted:      muted,
 		FgFaint:      faint,

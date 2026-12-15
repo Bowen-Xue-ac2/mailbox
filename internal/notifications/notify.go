@@ -20,7 +20,7 @@ func SendNewMail(cfg *config.Config, accountID, folderName string) {
 			accountName = acc.Email
 		}
 	}
-	go notify.Send("Matcha", fmt.Sprintf("New mail in %s (%s)", folderName, accountName)) //nolint:errcheck
+	go notify.Send("X_mail", fmt.Sprintf("New mail in %s (%s)", folderName, accountName)) //nolint:errcheck
 }
 
 // SyncUnreadBadge sets the macOS dock badge to the unread count, if enabled.

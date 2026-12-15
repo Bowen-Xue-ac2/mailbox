@@ -7,6 +7,7 @@ import (
 	"io"
 	"strings"
 	"text/tabwriter"
+	"unicode"
 
 	"github.com/floatpane/matcha/backend"
 	"github.com/floatpane/matcha/config"
@@ -92,6 +93,10 @@ func resolveAccount(fromEmail string) (*config.Config, *config.Account, error) {
 
 // printEmails centralizes the logic for rendering a list of emails.
 func printEmails(emails []backend.Email, jsonOutput bool) error {
+	return writeEmails(Out, emails, jsonOutput)
+}
+
+func writeEmails(out io.Writer, emails []backend.Email, jsonOutput bool) error {
 	if jsonOutput {
 		jsonEmails := make([]ListJSON, len(emails))
 		for i, e := range emails {
@@ -103,13 +108,13 @@ func printEmails(emails []backend.Email, jsonOutput bool) error {
 				IsRead:  e.IsRead,
 			}
 		}
-		encoder := json.NewEncoder(Out)
+		encoder := json.NewEncoder(out)
 		encoder.SetIndent("", "  ")
 		return encoder.Encode(jsonEmails)
 	}
 
 	// Text output
-	w := tabwriter.NewWriter(Out, 0, 0, 2, ' ', 0)
+	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 	fprintln(w, "UID\tFROM\tSUBJECT\tDATE\tREAD")
 	for _, email := range emails {
 		readStatus := " "
@@ -176,10 +181,12 @@ func flagTakesSeparateValue(fs *flag.FlagSet, token string) bool {
 	return true
 }
 
-// sanitizeTextForTable replaces tabs and newlines with spaces to avoid breaking tabwriter formatting.
+// Keep remote headers from controlling the terminal or breaking tabwriter formatting.
 func sanitizeTextForTable(s string) string {
-	s = strings.ReplaceAll(s, "\t", " ")
-	s = strings.ReplaceAll(s, "\n", " ")
-	s = strings.ReplaceAll(s, "\r", " ")
-	return s
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.In(r, unicode.Bidi_Control) {
+			return ' '
+		}
+		return r
+	}, s)
 }

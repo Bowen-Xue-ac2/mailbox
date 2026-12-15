@@ -15,6 +15,7 @@ import (
 	"github.com/floatpane/matcha/config"
 	"github.com/floatpane/matcha/i18n"
 	"github.com/floatpane/matcha/internal/testhome"
+	"github.com/floatpane/matcha/theme"
 )
 
 func newTestChoice(t *testing.T, width, height int) Choice {
@@ -212,7 +213,7 @@ func TestChoiceIsCentred(t *testing.T) {
 				if d := above - below; d < -1 || d > 1 {
 					t.Errorf("%s: %d blank rows above the block and %d below it", name, above, below)
 				}
-				if !strings.Contains(rows[first], "███") {
+				if !strings.Contains(rows[first], homeScreenLogo.lines[0]) {
 					t.Errorf("%s: the block should start with the logo: %q", name, rows[first])
 				}
 
@@ -316,7 +317,7 @@ func TestChoiceDropsDecorationFirst(t *testing.T) {
 		name := fmt.Sprintf("80x%d", tc.height)
 		assertFillsScreen(t, name, content, 80, tc.height)
 		has := func(s string) bool { return rowOf(content, s) >= 0 }
-		if has("███") != tc.logo {
+		if has(homeScreenLogo.lines[0]) != tc.logo {
 			t.Errorf("%s: logo drawn = %v, want %v", name, !tc.logo, tc.logo)
 		}
 		if has("Ada · ada@matcha.email") != tc.subtitle {
@@ -603,6 +604,23 @@ func TestChoiceZeroValueDoesNotPanic(t *testing.T) {
 	sizeChoice(c, 80, 24).View()
 }
 
+func TestLogoTracksTheme(t *testing.T) {
+	original := theme.ActiveTheme
+	t.Cleanup(func() { theme.ActiveTheme = original })
+	theme.SetTheme("Matcha")
+	before := strings.Join(homeScreenLogo.render(), "\n")
+	if !theme.SetTheme("Ocean") {
+		t.Fatal("missing Ocean theme")
+	}
+	after := strings.Join(homeScreenLogo.render(), "\n")
+	if before == after || ansi.Strip(before) != ansi.Strip(after) {
+		t.Fatal("switching themes should change only the logo colors")
+	}
+	if strings.Join(loadingScreenLogo.render(), "\n") != after {
+		t.Fatal("loading and home logos differ")
+	}
+}
+
 // TestChoiceLogoGradient paints the default logo column by column from
 // AccentDark to Accent, while a plugin banner keeps its own single color
 // and is cut to the screen.
@@ -611,11 +629,11 @@ func TestChoiceLogoGradient(t *testing.T) {
 	logo := homeScreenLogo
 	colors := logoGradient(logo.width)
 	rows := strings.Split(c.View().Content, "\n")
-	row := rowOf(c.View().Content, "███╗")
+	row := rowOf(c.View().Content, homeScreenLogo.lines[0])
 	if row < 0 || row+len(logo.lines) > len(rows) {
 		t.Fatal("the logo is not drawn")
 	}
-	drawn := strings.Join(rows[row:row+len(logo.lines)], "\n") // the first line is a cell shorter than the rest
+	drawn := strings.Join(rows[row:row+len(logo.lines)], "\n")
 	for _, col := range []int{0, len(colors) - 1} {
 		sgr := ansi.Style{}.ForegroundColor(colors[col]).String()
 		if !strings.Contains(drawn, sgr) {
@@ -755,7 +773,7 @@ func TestStatusCentredWhenSized(t *testing.T) {
 		if above, below := first, h-1-spin; above-below < -1 || above-below > 1 {
 			t.Errorf("%s: %d blank rows above and %d below", name, above, below)
 		}
-		if logo := rowOf(content, `\__,_/`); h >= 10 && (logo < 0 || logo >= spin) {
+		if logo := rowOf(content, loadingScreenLogo.lines[0]); h >= 10 && (logo < 0 || logo >= spin) {
 			t.Errorf("%s: the logo is not drawn above the spinner", name)
 		}
 	}

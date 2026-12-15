@@ -26,13 +26,57 @@ func joinHints(hints ...string) string {
 	return strings.Join(hints, helpSeparator)
 }
 
+func TestInboxRefreshFeedback(t *testing.T) {
+	inbox := newScrollInbox(t, 20)
+	for _, width := range []int{40, 80, 120} {
+		inbox.SetSize(width, 20)
+		frame := inbox.View().Content
+		assertFillsScreen(t, "inbox", frame, width, 20)
+		if !strings.Contains(footerText(frame), "r: refresh") || !strings.Contains(footerText(frame), "esc: back") {
+			t.Errorf("missing refresh/back on %d columns: %s", width, footerText(frame))
+		}
+		x, y := footerHintCell(t, frame, "r: refresh")
+		_, click := inbox.Update(leftClick(x, y))
+		if hintKey(t, click).String() != "r" {
+			t.Fatal("wrong key from refresh hint")
+		}
+	}
+	for _, key := range []tea.KeyPressMsg{{Code: 'r', Text: "r"}, {Code: tea.KeyF5}} {
+		_, cmd := inbox.Update(key)
+		if cmd == nil {
+			t.Fatal("refresh ignored")
+		}
+		if _, ok := cmd().(RequestRefreshMsg); !ok || !inbox.isRefreshing {
+			t.Fatal("missing refresh request")
+		}
+		if _, duplicate := inbox.Update(key); duplicate != nil {
+			t.Fatal("duplicate refresh")
+		}
+		inbox.FinishRefresh(false)
+		if !strings.Contains(ansi.Strip(inbox.View().Content), "Synced ") {
+			t.Fatal("missing sync timestamp")
+		}
+		inbox.FinishRefresh(true)
+		if !strings.Contains(ansi.Strip(inbox.View().Content), "Sync failed") {
+			t.Fatal("missing failure state")
+		}
+		inbox.SetFolderName("Archive")
+		if inbox.syncFailed || !inbox.lastSync.IsZero() {
+			t.Fatal("stale sync result")
+		}
+		inbox.SetFolderName("INBOX")
+	}
+}
+
 // TestInboxFooterCuratedHints: the inbox's footer shows the few keys that
 // matter on the list, in order, instead of the list model's own help.
 func TestInboxFooterCuratedHints(t *testing.T) {
 	inbox := newScrollInbox(t, 20)
+	inbox.SetSize(100, 20)
 	want := joinHints(
 		footerHint("↑/↓", "key_hints.navigate"),
 		footerHint("enter", "key_hints.open"),
+		footerHint("r", "inbox.refresh"),
 		footerHint("f", "inbox.filter"),
 		footerHint("ctrl+k", "key_hints.commands"),
 		footerHint("esc", "key_hints.back"),
@@ -53,6 +97,7 @@ func TestInboxFooterShowsConfiguredKeys(t *testing.T) {
 		kb.Global.Cancel = "ctrl+g"
 	})
 	inbox := newScrollInbox(t, 20)
+	inbox.SetSize(100, 20)
 	footer := footerText(inbox.View().Content)
 	_, hits := inbox.footer(inbox.width, -1)
 	for _, hint := range []struct{ text, press string }{
@@ -118,7 +163,7 @@ func TestInboxFooterFollowsState(t *testing.T) {
 
 	empty := NewInbox(nil, []config.Account{{ID: "a1", Email: "me@example.com"}})
 	empty.SetSize(80, 20)
-	if got, want := footerText(empty.View().Content), joinHints(footerHint("ctrl+k", "key_hints.commands"), footerHint("esc", "key_hints.back")); got != want {
+	if got, want := footerText(empty.View().Content), joinHints(footerHint("r", "inbox.refresh"), footerHint("ctrl+k", "key_hints.commands"), footerHint("esc", "key_hints.back")); got != want {
 		t.Fatalf("footer of an empty inbox: %q, want %q", got, want)
 	}
 }
@@ -133,6 +178,7 @@ func TestFolderInboxFooterFollowsScreen(t *testing.T) {
 	nav := []string{
 		footerHint("↑/↓", "key_hints.navigate"),
 		footerHint("enter", "key_hints.open"),
+		footerHint("r", "inbox.refresh"),
 		footerHint("f", "inbox.filter"),
 	}
 	folders := footerHint("tab", "key_hints.folders")
@@ -165,6 +211,7 @@ func TestFolderInboxFooterFollowsScreen(t *testing.T) {
 	if got, want := footerText(fi.View().Content), joinHints(footerHint("[", "key_hints.switch_pane"), commands, closePreview); got != want {
 		t.Fatalf("footer with the preview focused:\n got %q\nwant %q", got, want)
 	}
+	fi.Update(tea.WindowSizeMsg{Width: 140, Height: 30})
 	fi.Update(tea.KeyPressMsg{Code: '[', Text: "["})
 	if got, want := footerText(fi.View().Content), joinHints(append(nav, folders, footerHint("]", "key_hints.switch_pane"), commands, closePreview)...); got != want {
 		t.Fatalf("footer with the list focused beside the preview:\n got %q\nwant %q", got, want)

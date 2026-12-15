@@ -543,8 +543,8 @@ func TestThemedHelpViewFollowsTokenChanges(t *testing.T) {
 
 func TestThemedHelpStylesUseTokens(t *testing.T) {
 	styles := themedHelpStyles()
-	if !styles.ShortKey.GetBold() || styles.ShortKey.GetForeground() != ui.FgMuted || styles.FullKey.GetForeground() != ui.FgMuted {
-		t.Error("help keys should be bold in the muted foreground")
+	if !styles.ShortKey.GetBold() || styles.ShortKey.GetForeground() != ui.Shortcut || !styles.FullKey.GetBold() || styles.FullKey.GetForeground() != ui.Shortcut {
+		t.Error("help keys should be bold in the shortcut color")
 	}
 	if styles.ShortDesc.GetForeground() != ui.FgFaint || styles.FullDesc.GetForeground() != ui.FgFaint {
 		t.Error("help descriptions should use the faint foreground")

@@ -1226,6 +1226,7 @@ func TestInboxClickRowWithoutHeader(t *testing.T) {
 // "↓/j: down") are not clickable.
 func TestInboxFooterHintClickPressesKey(t *testing.T) {
 	inbox := newScrollInbox(t, 20)
+	inbox.SetSize(100, 20)
 	lines := strings.Split(ansi.Strip(inbox.View().Content), "\n")
 	footer := lines[len(lines)-1]
 	before, _, ok := strings.Cut(footer, "f: filter")

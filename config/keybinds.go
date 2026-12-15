@@ -99,7 +99,7 @@ func defaultKeybinds() KeybindsConfig {
 	if err := json.Unmarshal(defaultKeybindsJSON, &kb); err != nil {
 		// This should never happen — the embedded JSON is compiled into the
 		// binary. If it does, return empty keybinds rather than panicking.
-		log.Printf("matcha: malformed default_keybinds.json (using empty keybinds): %v", err)
+		log.Printf("X_mail: malformed default_keybinds.json (using empty keybinds): %v", err)
 	}
 	return kb
 }

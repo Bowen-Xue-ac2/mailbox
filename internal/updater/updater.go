@@ -581,7 +581,7 @@ func extractBinaryFromArchive(assetPath, assetName, tmpDir string) (string, erro
 	}
 
 	if binPath == "" {
-		return "", fmt.Errorf("could not locate matcha binary inside the release artifact")
+		return "", fmt.Errorf("could not locate the upstream binary inside the release artifact")
 	}
 
 	return binPath, nil
@@ -644,7 +644,7 @@ func runUpdateCLIManual(latestTag string, rel githubRelease) error {
 	if _, err := os.Create(testFile); err != nil {
 		if os.Geteuid() != 0 {
 			loglevel.Infof("\n⚠️  Permission denied: Cannot write to installation directory.")
-			loglevel.Infof("   Try running with sudo: sudo matcha update")
+			loglevel.Infof("   Try running with sudo: sudo x_mail update")
 			loglevel.Infof("   Or reinstall using your package manager.")
 			return fmt.Errorf("permission denied: cannot write to %s", execDir)
 		}
@@ -714,6 +714,6 @@ func runUpdateCLIManual(latestTag string, rel githubRelease) error {
 		return err
 	}
 
-	loglevel.Infof("Successfully updated matcha to %s", latestTag)
+	loglevel.Infof("Successfully installed upstream release %s", latestTag)
 	return nil
 }

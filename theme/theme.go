@@ -99,20 +99,22 @@ func themeFromJSON(j themeJSON) Theme {
 
 // Built-in themes
 
+// The default follows the Dark+ terminal palette. Leave the canvas and
+// primary text to the user's shell, including its background opacity.
 var Matcha = Theme{
-	Name:       "Matcha",
-	Accent:     lipgloss.Color("42"),
-	AccentDark: lipgloss.Color("#25A065"),
-	AccentText: lipgloss.Color("#FFFDF5"),
-	Secondary:  lipgloss.Color("244"),
-	SubtleText: lipgloss.Color("245"),
-	MutedText:  lipgloss.Color("247"),
-	DimText:    lipgloss.Color("250"),
-	Danger:     lipgloss.Color("196"),
-	Warning:    lipgloss.Color("208"),
-	Tip:        lipgloss.Color("214"),
-	Link:       lipgloss.Color("#9BC4FF"),
-	Directory:  lipgloss.Color("34"),
+	Name:       "X_mail",
+	Accent:     lipgloss.Color("#4EC9B0"),
+	AccentDark: lipgloss.Color("#569CD6"),
+	AccentText: lipgloss.Color("#D4D4D4"),
+	Secondary:  lipgloss.Color("#808A96"),
+	SubtleText: lipgloss.Color("#969696"),
+	MutedText:  lipgloss.Color("#B4BCC5"),
+	DimText:    lipgloss.Color("#D4D4D4"),
+	Danger:     lipgloss.Color("#F48771"),
+	Warning:    lipgloss.Color("#DCDCAA"),
+	Tip:        lipgloss.Color("#FFD580"),
+	Link:       lipgloss.Color("#9CDCFE"),
+	Directory:  lipgloss.Color("#C6A0FF"),
 	Contrast:   lipgloss.Color("#000000"),
 }
 
@@ -253,7 +255,7 @@ var ActiveTheme = Matcha
 // SetTheme sets the active theme by name. Returns true if found.
 // It searches built-in themes first, then custom themes.
 func SetTheme(name string) bool {
-	if name == "" {
+	if name == "" || strings.EqualFold(name, "Matcha") {
 		ActiveTheme = Matcha
 		return true
 	}

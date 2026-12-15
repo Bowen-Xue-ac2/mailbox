@@ -25,7 +25,7 @@ func RunContactsExport(args []string) error {
 	}
 
 	if *help {
-		fmt.Println("Usage: matcha contacts export [flags]")
+		fmt.Println("Usage: x_mail contacts export [flags]")
 		fmt.Println("")
 		fmt.Println("Export contacts from cache to JSON or CSV format.")
 		fmt.Println("")
@@ -33,10 +33,10 @@ func RunContactsExport(args []string) error {
 		fs.PrintDefaults()
 		fmt.Println("")
 		fmt.Println("Examples:")
-		fmt.Println("  matcha contacts export              # JSON to stdout")
-		fmt.Println("  matcha contacts export -f csv       # CSV to stdout")
-		fmt.Println("  matcha contacts export -o out.json  # JSON to file")
-		fmt.Println("  matcha contacts export -f csv --no-header  # CSV without headers")
+		fmt.Println("  x_mail contacts export              # JSON to stdout")
+		fmt.Println("  x_mail contacts export -f csv       # CSV to stdout")
+		fmt.Println("  x_mail contacts export -o out.json  # JSON to file")
+		fmt.Println("  x_mail contacts export -f csv --no-header  # CSV without headers")
 		return nil
 	}
 

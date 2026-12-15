@@ -15,7 +15,7 @@ import (
 // Run implements the CLI entrypoint for `matcha daemon <start|stop|status|run>`.
 func Run(args []string) {
 	if len(args) == 0 {
-		log.Println("Usage: matcha daemon <start|stop|status|run>")
+		log.Println("Usage: x_mail daemon <start|stop|status|run>")
 		log.Println()
 		log.Println("Commands:")
 		log.Println("  start   Start the daemon in the background")

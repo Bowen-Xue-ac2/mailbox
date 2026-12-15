@@ -28,7 +28,7 @@ const (
 // RunInstall handles `matcha install [plugin|theme] <name_or_url_or_file>`.
 func RunInstall(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: matcha install [plugin|theme] <name_or_url_or_file>")
+		return fmt.Errorf("usage: x_mail install [plugin|theme] <name_or_url_or_file>")
 	}
 
 	kind, source := detectKind(args)

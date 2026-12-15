@@ -18,11 +18,11 @@ import (
 // counts are drawn with them instead of words.
 const (
 	// inboxMailGlyph leads the email count and the empty state.
-	inboxMailGlyph = "\U000F01EE"
+	inboxMailGlyph = "@"
 	// inboxFilterGlyph prompts the list filter and leads an applied one.
-	inboxFilterGlyph = ""
+	inboxFilterGlyph = "|"
 	// inboxSearchGlyph leads the query of an applied search in the title.
-	inboxSearchGlyph = ""
+	inboxSearchGlyph = "/"
 	// inboxBusyGlyph marks loading and refreshing.
 	inboxBusyGlyph = "⟳"
 )
@@ -104,8 +104,18 @@ func (m *Inbox) listPanel() Panel {
 		// when a plugin hides the header.
 		p.Title = m.list.FilterInput.View()
 	}
-	if isUIVisible("status_bar") && total > 0 {
-		p.Footer = inboxCount(m.list.Index()+1) + "/" + inboxCount(total)
+	if isUIVisible("status_bar") {
+		if total > 0 {
+			p.Footer = inboxCount(m.list.Index()+1) + "/" + inboxCount(total)
+		}
+		if !m.isRefreshing && !m.loading {
+			switch {
+			case m.syncFailed:
+				p.Footer = strings.TrimSpace(inboxStyles.failure.Render("! "+t("inbox.sync_failed")) + "   " + p.Footer)
+			case !m.lastSync.IsZero():
+				p.Footer = strings.TrimSpace(inboxStyles.accent.Render(t("inbox.synced")+" "+m.lastSync.Format("15:04:05")) + "   " + p.Footer)
+			}
+		}
 	}
 	_, _, _, rows := p.Inner()
 	m.scroll.Total, m.scroll.Visible, m.scroll.Offset = total, max(0, rows), m.offset
@@ -121,6 +131,9 @@ func (m *Inbox) listTitle() string {
 	case m.searchActive:
 		return inboxSearchGlyph + " " + m.searchQuery
 	}
+	if m.embedded && m.width >= 60 {
+		return "X_mail > " + m.getBaseTitle()
+	}
 	return m.getBaseTitle()
 }
 
@@ -128,9 +141,15 @@ func (m *Inbox) listTitle() string {
 // with glyphs and numbers rather than words: the emails listed, the unread
 // ones, an applied filter, threading and the emails picked in visual mode.
 func (m *Inbox) listInfo() string {
-	parts := []string{inboxMailGlyph + " " + inboxCount(m.totalEmailCount)}
+	total := inboxMailGlyph + " " + inboxCount(m.totalEmailCount)
+	unread := inboxUnreadGlyph + " " + inboxCount(m.unreadCount)
+	if m.width >= 54 {
+		total = t("inbox.total_label") + " " + inboxCount(m.totalEmailCount)
+		unread = t("inbox.unread_label") + " " + inboxCount(m.unreadCount)
+	}
+	parts := []string{inboxStyles.account.Render(total)}
 	if m.unreadCount > 0 {
-		parts = append(parts, inboxUnreadGlyph+" "+inboxCount(m.unreadCount))
+		parts = append(parts, inboxStyles.highlight.Render(unread))
 	}
 	if m.list.FilterState() == list.FilterApplied {
 		parts = append(parts, inboxFilterGlyph+" "+m.list.FilterValue())
@@ -500,7 +519,7 @@ func (m *Inbox) renderRows(width, rows, hovered int) []string {
 // filter or the search narrowing the list, else that there are none.
 func (m *Inbox) emptyText() string {
 	switch {
-	case m.loading || m.isFetching:
+	case m.loading || m.isFetching || m.isRefreshing:
 		return inboxStyles.muted.Render(inboxBusyGlyph + " " + t("inbox.loading"))
 	case m.list.FilterState() != list.Unfiltered:
 		return inboxStyles.muted.Render(inboxFilterGlyph + " " + t("inbox.no_matches"))
@@ -596,6 +615,7 @@ func (m *Inbox) listHints(ctx inboxFooterContext) []helpEntry {
 				helpItem("", navArrowsLabel(), t("key_hints.navigate")),
 				helpItem("", kbKey(kb.Inbox.Open, keyEnter), t("key_hints.open")))
 		}
+		entries = append(entries, helpItem("", kbKey(kb.Inbox.Refresh, "r"), t("inbox.refresh")))
 		if len(m.list.Items()) > 0 {
 			entries = append(entries, helpItem("", filterKey(), t("inbox.filter")))
 		}
@@ -687,7 +707,24 @@ func (m *Inbox) footer(width, hovered int) (string, []hintHit) {
 	if statusWidth > 0 {
 		room -= statusWidth + 2
 	}
-	hints, hits := renderHints(m.footerHints(), max(1, room), hovered)
+	entries := m.footerHints()
+	// Drop the non-clickable arrow legend before hiding refresh or back.
+	if len(entries) > 0 && entries[0].Key == navArrowsLabel() {
+		if hits, _ := layoutHints(entries, max(1, room)); len(hits) < len(entries) {
+			entries = entries[1:]
+			// Keep the return key reachable on a small terminal.
+			if hits, _ := layoutHints(entries, max(1, room)); len(hits) < len(entries) {
+				for i, entry := range entries {
+					if entry.Key == cancelKey() && i > 2 && i >= len(hits) {
+						copy(entries[3:i+1], entries[2:i])
+						entries[2] = entry
+						break
+					}
+				}
+			}
+		}
+	}
+	hints, hits := renderHints(entries, max(1, room), hovered)
 	for i := range hits {
 		hits[i].X0++
 		hits[i].X1++

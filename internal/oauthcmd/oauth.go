@@ -17,7 +17,7 @@ import (
 //	matcha oauth revoke <email>
 func Run(args []string) {
 	if len(args) < 1 {
-		loglevel.Infof("Usage: matcha oauth <auth|token|revoke> <email> [flags]")
+		loglevel.Infof("Usage: x_mail oauth <auth|token|revoke> <email> [flags]")
 		loglevel.Infof("")
 		loglevel.Infof("Commands:")
 		loglevel.Infof("  auth   <email>  Authorize an email account via OAuth2 (opens browser)")

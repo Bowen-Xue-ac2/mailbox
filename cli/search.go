@@ -16,7 +16,7 @@ func RunSearch(args []string) error {
 	from := fs.String("from", "", "Email address of the account to use")
 	jsonOutput := fs.Bool("json", false, "Output in JSON format")
 	fs.Usage = func() {
-		fprintln(ErrOut, "Usage: matcha search [--from <email>] [--json] <folder> <query>")
+		fprintln(ErrOut, "Usage: x_mail search [--from <email>] [--json] <folder> <query>")
 		fs.PrintDefaults()
 	}
 	positionals, err := parseInterspersed(fs, args)

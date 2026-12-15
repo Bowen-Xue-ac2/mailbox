@@ -57,7 +57,7 @@ func runHelper(out, errOut io.Writer, args []string) error {
 	case "status":
 		return helperStatus(out)
 	default:
-		return fmt.Errorf("usage: matcha helper <install|uninstall|status>")
+		return fmt.Errorf("usage: x_mail helper <install|uninstall|status>")
 	}
 }
 
@@ -164,9 +164,9 @@ func installHelper(out, errOut io.Writer) error {
 		return err
 	}
 
-	_, _ = fmt.Fprintf(out, "Installed %s.app and started the Matcha menu bar helper.\n", helperAppName)
+	_, _ = fmt.Fprintf(out, "Installed %s.app and started the X_mail menu bar helper.\n", helperAppName)
 	_, _ = fmt.Fprintln(out, "A 🍵 icon should now appear in your menu bar showing your unread count.")
-	_, _ = fmt.Fprintln(out, "It starts automatically at login. Remove it with: matcha helper uninstall")
+	_, _ = fmt.Fprintln(out, "It starts automatically at login. Remove it with: x_mail helper uninstall")
 	return nil
 }
 
@@ -191,7 +191,7 @@ func uninstallHelper(out, errOut io.Writer) error {
 		return fmt.Errorf("could not remove %s: %w", appDir, err)
 	}
 
-	_, _ = fmt.Fprintf(out, "Removed the Matcha menu bar helper (%s.app and LaunchAgent).\n", helperAppName)
+	_, _ = fmt.Fprintf(out, "Removed the X_mail menu bar helper (%s.app and LaunchAgent).\n", helperAppName)
 	return nil
 }
 
@@ -206,7 +206,7 @@ func helperStatus(out io.Writer) error {
 	_, _ = fmt.Fprintf(out, "LaunchAgent:   %s\n", installedLabel(agentInstalled))
 	_, _ = fmt.Fprintf(out, "Daemon socket: %s\n", daemonLabel())
 	if !appInstalled {
-		_, _ = fmt.Fprintln(out, "\nRun `matcha helper install` to set it up.")
+		_, _ = fmt.Fprintln(out, "\nRun `x_mail helper install` to set it up.")
 	}
 	return nil
 }

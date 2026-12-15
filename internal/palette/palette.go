@@ -236,7 +236,7 @@ func BuildCommands(current tea.Model, folderInbox *tui.FolderInbox, cfg *config.
 		tui.PaletteCommand{Title: "Main menu", Keywords: "home start choice", Action: func() tea.Msg { return tui.GoToChoiceMenuMsg{} }},
 		// Quit replays ctrl+c so it takes the app's normal quit path, which
 		// saves an open draft and shuts the service down before exiting.
-		tui.PaletteCommand{Title: "Quit Matcha", Hint: quitBinding, Keywords: "exit close", Action: KeyAction(quitBinding)},
+		tui.PaletteCommand{Title: "Quit X_mail", Hint: quitBinding, Keywords: "exit close", Action: KeyAction(quitBinding)},
 	)
 	return cmds
 }

@@ -422,7 +422,7 @@ func (m *FolderInbox) update(msg tea.Msg) (tea.Model, tea.Cmd) { //nolint:gocycl
 		}
 		m.inbox.loading = false
 		m.inbox.isFetching = false
-		m.inbox.isRefreshing = false
+		m.FinishRefresh(len(msg.Errors) > 0, msg.Emails)
 		m.inbox.SetEmails(msg.Emails, m.accounts)
 		m.inbox.SetFolderName(msg.FolderName)
 		return m, m.wrapInboxCmd(m.inbox.continueUnreadFetch())
@@ -929,6 +929,18 @@ func (m *FolderInbox) footerContext() inboxFooterContext {
 func (m *FolderInbox) SetLoadingEmails(loading bool) {
 	m.inbox.loading = loading
 	m.inbox.isFetching = loading
+}
+
+// FinishRefresh keeps the sidebar count in step with a successful full
+// folder snapshot. A partial failure must not erase an account's count.
+func (m *FolderInbox) FinishRefresh(failed bool, emails []fetcher.Email) {
+	m.inbox.FinishRefresh(failed)
+	if !failed {
+		if m.unread == nil {
+			m.unread = make(map[string]int)
+		}
+		m.unread[m.currentFolder] = countUnread(emails)
+	}
 }
 
 // SetRefreshing sets the refreshing state (used when user presses "r").

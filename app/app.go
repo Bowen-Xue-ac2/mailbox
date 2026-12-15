@@ -581,7 +581,7 @@ func (m *Model) notifyNewMail(accountID, folderName string) {
 		if acc := m.config.GetAccountByID(accountID); acc != nil {
 			accountName = acc.Email
 		}
-		go notify.Send("Matcha", fmt.Sprintf("New mail in %s (%s)", folderName, accountName)) //nolint:errcheck
+		go notify.Send("X_mail", fmt.Sprintf("New mail in %s (%s)", folderName, accountName)) //nolint:errcheck
 	}
 }
 
@@ -1052,7 +1052,7 @@ func (m *Model) cacheFolderEmailBodies(folderName string, emails []fetcher.Email
 }
 
 func (m *Model) refreshFolderEmails(folderName string) tea.Cmd {
-	delete(m.store.FolderEmails, folderName)
+	// Retain the visible snapshot until the replacement has been merged.
 	m.folderInbox.SetRefreshing(true)
 	return fetchcmd.FetchFolderEmailsCmd(m.config, folderName)
 }
@@ -1065,6 +1065,7 @@ func (m *Model) fetchCurrentFolderEmails(folderName string) tea.Cmd {
 	if diskCached := emailstore.LoadFolderEmailsFromCache(folderName); len(diskCached) > 0 {
 		m.store.FolderEmails[folderName] = diskCached
 		m.setFolderInboxEmails(folderName, diskCached)
+		m.folderInbox.SetRefreshing(true)
 		return tea.Batch(fetchcmd.FetchFolderEmailsCmd(m.config, folderName), m.pluginNotifyCmd())
 	}
 	m.folderInbox.SetLoadingEmails(true)
@@ -1758,6 +1759,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) { //nolint:gocyclo
 		m.folderInbox.SetUnreadCounts(unread)
 		m.setFolderInboxDefaults()
 		m.loadFolderInboxCache(emailstore.FolderInbox)
+		m.folderInbox.SetRefreshing(true)
 		m.current = m.folderInbox
 		m.updateCurrentWindowSize()
 		m.inboxOpen = true
@@ -1938,7 +1940,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) { //nolint:gocyclo
 			return m, errCmd
 		}
 		m.setFolderInboxEmails(msg.FolderName, emails)
-		m.folderInbox.SetRefreshing(false)
+		m.folderInbox.FinishRefresh(len(msg.Errors) > 0, emails)
 		return m, tea.Batch(append(m.pluginFlagCmds(), m.pluginNotifyCmd(), errCmd, m.folderInbox.ContinueUnreadFetch())...)
 
 	case tui.FetchFolderMoreEmailsMsg:

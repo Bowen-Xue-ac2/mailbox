@@ -1,3 +1,18 @@
+# X_mail
+
+This fork adds a PowerShell-friendly inbox and a line-oriented, read-only prompt. Start `x_mail` for the full inbox, or `x_mail shell` for command history and Tab completion. Existing account and cache locations are preserved.
+
+```powershell
+x_mail fetch --limit 10
+x_mail refresh --json
+x_mail fetch --cached --limit 10 --offset 10
+x_mail shell
+```
+
+`list` and `fetch` query the mail service by default. `--cached` reads the last local folder snapshot without contacting the server. `refresh` synchronizes the folder and prints counts. Use `--from` to select an account. Inside the prompt, use double quotes for folder names with spaces and `exit` to close it.
+
+The upstream documentation and credits follow. Upstream releases use their own branding and do not include these fork-specific changes.
+
 <div align="center">
 
 ---

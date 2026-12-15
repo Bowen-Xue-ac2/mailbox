@@ -1,12 +1,41 @@
 package fetcher
 
 import (
+	"errors"
+	"io"
 	"testing"
 	"time"
 
 	"github.com/emersion/go-imap/v2"
 	"github.com/floatpane/matcha/config"
 )
+
+func TestRetrySyncOnEOF(t *testing.T) {
+	denied := errors.New("login failed")
+	for _, tc := range []struct {
+		first, next error
+		attempts    int
+	}{
+		{nil, nil, 1}, {io.EOF, nil, 2}, {io.ErrUnexpectedEOF, io.EOF, 2}, {denied, nil, 1},
+	} {
+		calls := 0
+		_, state, err := retrySyncOnEOF(func() ([]Email, config.FolderSyncState, error) {
+			calls++
+			result := tc.first
+			if calls == 2 {
+				result = tc.next
+			}
+			return nil, config.FolderSyncState{HighestModSeq: uint64(calls)}, result
+		})
+		want := tc.first
+		if tc.attempts == 2 {
+			want = tc.next
+		}
+		if calls != tc.attempts || state.HighestModSeq != uint64(calls) || !errors.Is(err, want) {
+			t.Errorf("first %v: calls=%d, state=%d, error=%v", tc.first, calls, state.HighestModSeq, err)
+		}
+	}
+}
 
 func TestMergeSync(t *testing.T) {
 	day := func(n int) time.Time { return time.Date(2026, 11, n, 12, 0, 0, 0, time.UTC) }
