@@ -162,7 +162,7 @@ func RunOAuth2Flow(email, provider, clientID, clientSecret string, onOutput func
 // A failed OAuth operation must never be replayed with another interpreter.
 func OAuthCommand(ctx context.Context, args ...string) (*exec.Cmd, error) {
 	if runtime.GOOS != "windows" {
-		return exec.CommandContext(ctx, "python3", args...), nil
+		return oauthPythonCommand(ctx, "python3", args...), nil
 	}
 	return windowsOAuthCommand(ctx, args, exec.LookPath, probePython)
 }
@@ -173,7 +173,7 @@ func probePython(ctx context.Context, path string, prefix []string) bool {
 	// LookPath also finds inactive WindowsApps aliases. Check the runtime
 	// without importing user startup hooks or running the OAuth helper.
 	args := append(prefix, "-I", "-S", "-c", "import sys; print(sys.version_info.major)")
-	out, err := exec.CommandContext(ctx, path, args...).Output()
+	out, err := oauthPythonCommand(ctx, path, args...).Output()
 	return err == nil && strings.TrimSpace(string(out)) == "3"
 }
 
@@ -186,7 +186,7 @@ func windowsOAuthCommand(ctx context.Context, args []string, lookup func(string)
 		if err != nil || !probe(ctx, path, candidate[1:]) {
 			continue
 		}
-		return exec.CommandContext(ctx, path, append(candidate[1:], args...)...), nil
+		return oauthPythonCommand(ctx, path, append(candidate[1:], args...)...), nil
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
