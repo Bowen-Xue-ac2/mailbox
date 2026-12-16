@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -72,7 +73,10 @@ func GetOAuth2Token(email string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, "python3", script, "token", email)
+	cmd, err := OAuthCommand(ctx, script, "token", email)
+	if err != nil {
+		return "", err
+	}
 
 	var stderrBuf bytes.Buffer
 	cmd.Stderr = &stderrBuf
@@ -117,7 +121,10 @@ func RunOAuth2Flow(email, provider, clientID, clientSecret string, onOutput func
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, "python3", args...)
+	cmd, err := OAuthCommand(ctx, args...)
+	if err != nil {
+		return err
+	}
 	cmd.Stdout = io.Discard
 
 	stderr, err := cmd.StderrPipe()
@@ -149,4 +156,40 @@ func RunOAuth2Flow(email, provider, clientID, clientSecret string, onOutput func
 		return fmt.Errorf("oauth2 flow failed: %w", err)
 	}
 	return nil
+}
+
+// OAuthCommand selects an interpreter before passing any account arguments.
+// A failed OAuth operation must never be replayed with another interpreter.
+func OAuthCommand(ctx context.Context, args ...string) (*exec.Cmd, error) {
+	if runtime.GOOS != "windows" {
+		return oauthPythonCommand(ctx, "python3", args...), nil
+	}
+	return windowsOAuthCommand(ctx, args, exec.LookPath, probePython)
+}
+
+func probePython(ctx context.Context, path string, prefix []string) bool {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	// LookPath also finds inactive WindowsApps aliases. Check the runtime
+	// without importing user startup hooks or running the OAuth helper.
+	args := append(prefix, "-I", "-S", "-c", "import sys; print(sys.version_info.major)")
+	out, err := oauthPythonCommand(ctx, path, args...).Output()
+	return err == nil && strings.TrimSpace(string(out)) == "3"
+}
+
+func windowsOAuthCommand(ctx context.Context, args []string, lookup func(string) (string, error), probe func(context.Context, string, []string) bool) (*exec.Cmd, error) {
+	for _, candidate := range [][]string{{"python"}, {"py", "-3"}, {"python3"}} {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		path, err := lookup(candidate[0])
+		if err != nil || !probe(ctx, path, candidate[1:]) {
+			continue
+		}
+		return oauthPythonCommand(ctx, path, append(candidate[1:], args...)...), nil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return nil, fmt.Errorf("OAuth requires Python 3 on Windows: install Python 3 and check python, py -3 or python3 in your terminal")
 }
